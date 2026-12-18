@@ -88,3 +88,17 @@ real receipts, or submit applications. Start with the reproducible CLI demo;
 then verify one configured model and package evidence for the judges.
 The wider product plan is in the [proposal](docs/PROJECT_PROPOSAL.md),
 [PRD](docs/PRD.md), and [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+
+## File-backed briefs and the Raspberry Pi demo
+
+Run the file-backed demo with the same Python environment used for the replay tests:
+
+    python file_brief.py examples/fresh-brief
+
+This defaults to the scripted fixture. For live inference, start a llama.cpp server on loopback with alias hackgent-local, then run:
+
+    python file_brief.py examples/fresh-brief --local-port 18081
+
+The file-backed runner reads brief-v1.txt, brief-v2.txt, and inventory.txt from the selected directory. It supports structured plain text only. The model drafts the checklist; the program checks the facts, attaches source-line citations, and enforces approval and receipt rules. There is no inbox or submission connection.
+
+See [the technical write-up](docs/hackgent-writeup.md) and [the demo notes](docs/hackgent-demo-notes.md) for the live configuration, test evidence, and limitations.

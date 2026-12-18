@@ -1,0 +1,4 @@
+Civic Access Sprint (fictional)
+Deadline: 2027-01-08T17:00:00+09:00
+Required: accessibility-map
+Required: consent-plan

@@ -1,0 +1,4 @@
+Civic Access Sprint (fictional) - correction
+Deadline: 2027-01-10T12:00:00+09:00
+Required: accessibility-map
+Required: anonymization-note
