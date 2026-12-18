@@ -1,0 +1,2 @@
+deepagents==0.7.53
+langchain-core==1.9.5

@@ -1,0 +1,2 @@
+# JarSignal
+Build a single-founder LinkedIn desk. Replay a synthetic clock over two supplied public claims. Inspect each event through a read-only tool, filter by permission, verification, freshness and founder interests, then reserve each story once. Render fixed source-bound copy. Require explicit approval tied to current evidence and preferences for local export. Exercise the same workflow with a free adapter and Deep Agents. Record redacted decisions, test regressions, review output and prepare submission drafts.
