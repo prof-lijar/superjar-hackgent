@@ -4,6 +4,9 @@ import hashlib
 import json
 import os
 
+from replay_events import ReplayEngine
+from replay_store import persistent_replay
+
 from deepagents import create_deep_agent
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, ToolMessage
@@ -86,28 +89,29 @@ def prepare(model, revision, language):
     return card, [f"brief-v{r}" for r in reads] + ["attachment-inventory"]
 
 
+def engine_for(model, language="ko"):
+    return ReplayEngine(lambda revision, lang: prepare(model, revision, lang),
+                        approval_token, verify_receipt, language)
+
+
 def replay(model):
-    card1, reads1 = prepare(model, 1, "ko")
-    token1 = approval_token(1, card1)
-    card2, reads2 = prepare(model, 2, "ko")
-    token2 = approval_token(2, card2)
-    card3, reads3 = prepare(model, 1, "en")
-    state = {"revision": 1, "token": token1, "closed": False}
-    yield {"case": "new", "visible": True, "card": card1, "reads": reads1}
-    # The fixture's stable organizer notice ID is shared by both paraphrases.
-    yield {"case": "duplicate", "visible": False, "notice_id": "demo-call-v1",
-           "reason": "Same organizer notice ID and revision"}
-    state.update(revision=2, token=token2)
-    yield {"case": "correction", "visible": True, "card": card2, "reads": reads2,
-           "previous_deadline": card1["deadline"], "invalidated": token1 != token2}
-    yield {"case": "stale-approval", "approved": token1 == state["token"],
-           "outbox_count": 0, "reason": "Approval does not match active revision and draft"}
-    # A trusted mock portal receipt is provided by the replay, not inferred from email text.
-    before_receipt = state["closed"]
-    state["closed"] = verify_receipt("demo-call", "receipt-01", 2, state["revision"])
-    yield {"case": "receipt-and-old-reminder", "closed_without_receipt": before_receipt,
-           "closed": state["closed"], "visible": not state["closed"]}
-    yield {"case": "language", "card": card3, "reads": reads3}
+    engine = engine_for(model)
+    case_id = "demo-call"
+
+    def apply(kind, **kwargs):
+        return engine.apply({"kind": kind, "case_id": case_id, **kwargs})
+
+    first = apply("notice", revision=1)
+    yield {"case": "new", **first}
+    yield {"case": "duplicate", **apply("notice", revision=1)}
+    yield {"case": "correction", **apply("notice", revision=2)}
+    yield {"case": "stale-approval", **apply("approval", token=first["approval_token"])}
+    before = apply("reminder")["closed"]
+    receipt = apply("receipt", receipt_id="receipt-01", revision=2)
+    yield {"case": "receipt-and-old-reminder", "closed_without_receipt": before,
+           **apply("reminder"), "receipt_decision": receipt["decision"]}
+    event = {"kind": "notice", "case_id": case_id, "revision": 1}
+    yield {"case": "language", **engine_for(model, "en").apply(event)}
 
 
 def verify_receipt(case_id, receipt_id, revision, active_revision):
@@ -122,12 +126,30 @@ def approval_token(revision, draft):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", help="Optional installed LangChain model ID (synthetic data only)")
+    parser.add_argument("--events", type=argparse.FileType("r"),
+                        help="Read trusted synthetic events in JSONL instead of the built-in demo")
+    parser.add_argument("--language", choices=("ko", "en"), default="ko")
+    parser.add_argument("--state-db", help="SQLite file for resuming a synthetic event stream")
     options = parser.parse_args()
+    if options.state_db and not options.events:
+        parser.error("--state-db requires --events")
     # Keep this standalone demo from exporting traces via an inherited setting.
     os.environ["LANGSMITH_TRACING"] = "false"
     os.environ["LANGCHAIN_TRACING_V2"] = "false"
     mode = "configured-model" if options.model else "fixture-model"
-    for trace in replay(options.model or FixtureModel()):
+    model = options.model or FixtureModel()
+    if options.events:
+        engine = engine_for(model, options.language)
+        events = (json.loads(line) for line in options.events if line.strip())
+        if options.state_db:
+            traces = persistent_replay(options.state_db, engine, events,
+                                       profile={"language": options.language,
+                                                "model": options.model or "fixture"})
+        else:
+            traces = (engine.apply(event) for event in events)
+    else:
+        traces = replay(model)
+    for trace in traces:
         print(json.dumps({"model_mode": mode, **trace}, ensure_ascii=False))
 
 

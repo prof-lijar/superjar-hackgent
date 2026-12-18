@@ -1,0 +1,8 @@
+{"kind":"notice","case_id":"demo-call","revision":1}
+{"kind":"notice","case_id":"demo-call","revision":1}
+{"kind":"notice","case_id":"demo-call","revision":2}
+{"kind":"notice","case_id":"demo-call","revision":1}
+{"kind":"reminder","case_id":"demo-call"}
+{"kind":"receipt","case_id":"demo-call","revision":1,"receipt_id":"receipt-01"}
+{"kind":"receipt","case_id":"demo-call","revision":2,"receipt_id":"receipt-01"}
+{"kind":"reminder","case_id":"demo-call"}

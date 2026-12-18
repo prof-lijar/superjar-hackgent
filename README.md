@@ -1,7 +1,16 @@
-# Hackgent: local replay demo
+# Hackgent
 
-A narrow first slice of the documented Hackgent project: one founder handles
-an evolving fictional accelerator application. The CLI emits six JSONL traces.
+Hackgent helps a hackathon participant keep an application on track when the
+organizer changes the rules. This prototype reads a fictional accelerator
+brief and attachment inventory, drafts a cited checklist, and updates it when
+the deadline or evidence requirements change. Approval for an old draft no
+longer applies after a correction.
+
+## Quick start
+
+Requires Python 3.11 or newer. The replay was tested on an ARM64 Raspberry Pi
+with Python 3.13. Installation downloads dependencies; the default demo
+needs no network, API key, or account connection after installation.
 
 ```sh
 python3 -m venv .venv-replay
@@ -10,15 +19,72 @@ python3 -m venv .venv-replay
 .venv-replay/bin/python hackgent_replay.py
 ```
 
-The default is a deterministic fixture model driving the real Deep Agents
-graph and local read tool. It requires no credentials or network after setup.
-An optional `--model` uses a configured LangChain model. Install its provider
-package separately (for example, `langchain-openai` for an OpenAI model) and
-configure credentials outside the repo. Only synthetic data is sent. The live
-model path has not been benchmarked.
+The default command prints six JSONL (one JSON object per line) traces:
+new request, duplicate, correction, stale approval, verified closure, and a
+Korean-to-English comparison.
 
-The demo uses a stable synthetic notice ID for duplicate suppression and a
-trusted synthetic receipt for verified closure. It does not infer duplicate
-identity from prose, persist state, watch a real inbox, or submit anything.
-Only in-process fixture tools are used for the contest sources. The full
-Hackgent architecture and milestone plan remain in `docs/`.
+## Replay an event file
+
+```sh
+.venv-replay/bin/python hackgent_replay.py --events sample-events.jsonl
+```
+
+The sample includes an out-of-order notice and a receipt for the wrong
+revision. The former stays quiet; the latter cannot close the case. Switch
+the reply language with `--language en` (the default is Korean).
+
+| Event | Example or required fields |
+| --- | --- |
+| Notice | `{"kind":"notice","case_id":"demo-call","revision":1}` |
+| Reminder | `{"kind":"reminder","case_id":"demo-call"}` |
+| Approval | `kind`, `case_id`, and the exact `token` returned as `approval_token` |
+| Receipt | `kind`, `case_id`, `revision`, and `receipt_id` |
+
+The built-in source tool supports revisions 1 and 2. The fictional portal
+receipt is `receipt-01` for `demo-call`; it must match the active revision.
+Use only trusted synthetic inputs. Nothing is sent, and the demo has no
+connection to a real portal.
+
+## Resume after a restart
+
+Run these as separate processes. The first produces `new`; the second
+produces `duplicate` instead of drafting again.
+
+```sh
+mkdir -p .hackgent
+printf '%s\n' '{"kind":"notice","case_id":"resume-demo","revision":1}' |
+  .venv-replay/bin/python hackgent_replay.py --events - --state-db .hackgent/demo.sqlite3
+printf '%s\n' '{"kind":"notice","case_id":"resume-demo","revision":1}' |
+  .venv-replay/bin/python hackgent_replay.py --events - --state-db .hackgent/demo.sqlite3
+```
+
+The database stores current drafts, revisions, approvals, and closure state
+one event at a time. It is not an audit log; capture stdout if you want a
+trace file. Omit `--state-db` for an in-memory run. Use a fresh database when
+changing the language or model, or to reset the demo.
+
+## How it works
+
+- `hackgent_replay.py` invokes LangChain Deep Agents over a local source-reading
+  tool and checks the draft's facts against the fixture.
+- `replay_events.py` handles decisions in ordinary Python: case and revision
+  matching, approval bound to the exact draft, and verified closure.
+- `replay_store.py` stores state in SQLite across CLI processes. The state update
+  commits before the event's result is printed.
+- `test_*.py` covers the tool workflow, out-of-order input, stale or cross-case
+  approvals, receipt validation, and restarts.
+
+The default is a **scripted fixture model running a real Deep Agents graph**.
+It is not a benchmark of an LLM's judgment. To try a configured model, install
+the matching LangChain provider separately (for example, `langchain-openai`),
+configure credentials outside the repo, and pass `--model` with its model ID.
+That path can send the synthetic inputs to the provider and is not verified
+by the offline tests.
+
+## Scope and roadmap
+
+The prototype does not watch an inbox, infer duplicates from prose, accept
+real receipts, or submit applications. Start with the reproducible CLI demo;
+then verify one configured model and package evidence for the judges.
+The wider product plan is in the [proposal](docs/PROJECT_PROPOSAL.md),
+[PRD](docs/PRD.md), and [implementation plan](docs/IMPLEMENTATION_PLAN.md).
