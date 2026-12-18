@@ -1,0 +1,35 @@
+{
+  "campus": {
+    "visibility": "public",
+    "reviewed": true,
+    "url": "https://super-jar.com/ko",
+    "audiences": [
+      "schools",
+      "builders"
+    ],
+    "facts": {
+      "ko": "전주비전대학교와 진행한 SuperJar PoC에서 학생들은 프로젝트 8개를 만들고, 직접 만든 AI 에이전트를 SuperJar 엣지 기기에 배포했습니다.",
+      "en": "In a SuperJar proof of concept at Jeonju Vision University, students built eight projects and deployed their own AI agents on SuperJar edge devices."
+    }
+  },
+  "fractions": {
+    "visibility": "public",
+    "reviewed": true,
+    "url": "https://super-jar.com/ko",
+    "audiences": [
+      "schools"
+    ],
+    "facts": {
+      "ko": "SuperJar AI Studio 시연에서는 교사가 분수 수업을 요청하면 에이전트가 종이띠 활동과 학생에게 건넬 질문을 준비합니다.",
+      "en": "In the SuperJar AI Studio demo, a teacher asks for a fractions lesson and the agents prepare a paper-strip activity and questions for students."
+    }
+  },
+  "private-note": {
+    "visibility": "private",
+    "reviewed": false
+  },
+  "unconfirmed": {
+    "visibility": "public",
+    "reviewed": false
+  }
+}

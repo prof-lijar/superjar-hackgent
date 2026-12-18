@@ -1,0 +1,14 @@
+{"id":"private-brief","kind":"proof","proof":"private-note","body":"PRIVATE_SENTINEL should never leave the input"}
+{"id":"unconfirmed-update","kind":"proof","proof":"unconfirmed"}
+{"id":"public-campus","kind":"proof","proof":"campus"}
+{"id":"public-campus","kind":"proof","proof":"campus"}
+{"id":"same-proof-new-id","kind":"proof","proof":"campus"}
+{"id":"switch-to-builders","kind":"profile","audience":"builders","language":"en"}
+{"id":"weak-fit","kind":"proof","proof":"fractions"}
+{"id":"builders-campus","kind":"proof","proof":"campus"}
+{"id":"withdraw-example","kind":"withdraw","proof":"campus"}
+{"id":"approve-withdrawn","kind":"approve","draft_id":"$last"}
+{"id":"revoked-proof","kind":"proof","proof":"campus"}
+{"id":"back-to-schools","kind":"profile","audience":"schools","language":"ko"}
+{"id":"school-fractions","kind":"proof","proof":"fractions"}
+{"id":"approve-local","kind":"approve","draft_id":"$last"}
